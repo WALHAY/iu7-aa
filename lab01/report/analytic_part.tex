@@ -1,0 +1,113 @@
+\chapter{Аналитическая часть}
+
+\section{Матрица}
+Матрицей $A$ размера $m \times n$ называется прямоугольная таблица чисел, функций или алгебраических выражений, содержащая $m$ строк и $n$ столбцов~\cite{linal}.
+
+$$A = \begin{pmatrix}
+	a_{11} & a_{12} & \cdots & a_{1n} \\
+	a_{21} & a_{22} & \cdots & a_{2n} \\
+	\vdots & \vdots & \ddots & \vdots \\
+	a_{m1} & a_{m2} & \cdots & a_{mn}
+\end{pmatrix}$$
+
+\section{Стандартное умножение матриц}
+Пусть даны две матрицы $A$ и $B$ с размерами ${m \times n}$ и ${n \times k}$ соответственно.
+
+$$
+A = \begin{pmatrix}
+	a_{11} & a_{12} & \cdots & a_{1n} \\
+	a_{21} & a_{22} & \cdots & a_{2n} \\
+	\vdots & \vdots & \ddots & \vdots \\
+	a_{m1} & a_{m2} & \cdots & a_{mn}
+\end{pmatrix},
+B = \begin{pmatrix}
+	b_{11} & b_{12} & \cdots & b_{1k} \\
+	b_{21} & b_{22} & \cdots & b_{2k} \\
+	\vdots & \vdots & \ddots & \vdots \\
+	b_{n1} & b_{n2} & \cdots & b_{nk}
+\end{pmatrix}
+$$
+
+Тогда матрица $C$ размерностью ${m \times k}$:
+
+$$
+C = \begin{pmatrix}
+	c_{11} & c_{12} & \cdots & c_{1k} \\
+	c_{21} & c_{22} & \cdots & c_{2k} \\
+	\vdots & \vdots & \ddots & \vdots \\
+	c_{m1} & c_{m2} & \cdots & c_{mk}
+\end{pmatrix}
+$$
+
+в которой:
+\begin{equation}
+	c_{ij} = \sum_{r=1}^{n}{a_{ir}{b_{rj}}}
+\end{equation}
+
+называется их произведением.
+
+\section{Алгоритм Винограда}
+
+Два вектора $V = (v_1, v_2, v_3, v_4)$ и $W = (w_1, w_2, w_3, w_4)$.
+
+Их скалярное произведение:
+\begin{equation} \label{vec_mul}
+	V \cdot W = v_1w_1 + v_2w_2 + v_3w_3 + v_4w_4
+\end{equation}
+
+Уравнение \eqref{vec_mul} можно преобразовать к виду \eqref{vec_mul_opt}:
+
+\begin{equation} \label{vec_mul_opt}
+	V \cdot W = (v_1 + w_2) \cdot (v_2 + w_1) + (v_3 + w_4) \cdot (v_4 + w_3) - v_1v_2 - v_3v_4 - w_1w_2 - w_3w_4
+\end{equation}
+
+Правую часть уравнения можно вычислить заранее для каждой строки первой и каждого столбца второй матрицы. Таким образом для умножения строки на столбец будет необходимо выполнить два умножения, пять сложений и два вычитания.
+При нечетном размере матриц требуется дополнительно добавлять произведение крайних элементов строк и столбцов.
+Поскольку операция сложения выполняется быстрее операции умножения, алгоритм Винограда должен быть быстрее стандартного.
+
+\section{Модель вычисления трудоемкости}
+
+Для анализа алгоритмов использовалась следующая модель вычисления трудоемкости:
+
+\begin{enumerate}
+	\item базовые операции с ценой 1: $+, -, +=, -=, ==, !=, <, >, <=, >=, >>, <<, |, ||, []$
+	\item базовые операции с ценой 2:  $*, *=, /, /=, \%$
+	\item условный оператор
+	\begin{lstlisting}
+		if (cond) {
+			block A;
+		} else {
+			block B;
+		}
+	\end{lstlisting}	
+	
+	Трудоемкость условного оператора вычислялась по формуле \eqref{if_cost}:
+	
+	\begin{equation} \label{if_cost}
+		f_{if} = f_\text{cond} + \begin{cases}
+			f_A, & \text{если условие выполняется}\\
+			f_B, & \text{иначе}
+		\end{cases}
+	\end{equation}
+	
+	\item оператор цикла
+	\begin{lstlisting}
+		for(init; cond; inc) {
+			body;
+		}
+	\end{lstlisting}
+	
+	Трудоемкость оператора цикла при $M$ шагах вычислялась по формуле \eqref{for_cost}:
+	
+	\begin{equation} \label{for_cost}
+		f _{for} = f_\text{init} + f_\text{cond} + M \cdot (f_\text{body} + f_\text{inc} + f_\text{cond})
+	\end{equation}
+	
+	\item трудоемкость условного перехода принималась равной 0
+\end{enumerate}
+
+\section*{Вывод}
+
+В данном разделе были рассмотрены алгоритмы умножения матриц: стандартный и алгоритм Винограда. Также была представлена модель вычисления трудоемкости алгоритмов.
+
+\clearpage

@@ -1,0 +1,304 @@
+\chapter{Исследовательская часть}
+
+Характеристики ПК, на котором производились замеры времени:
+\begin{itemize}
+	\item процессор --- Apple M1 Pro, 10 ядер, 3.2 ГГц;
+	\item ОЗУ --- 16 гигабайт;
+	\item ОС --- macOS Tahoe.
+\end{itemize}
+
+Трудоемкость алгоритмов подсчитывалась на основе построенных ранее схем.
+
+\section{Трудоемкость стандартного алгоритма умножения матриц}
+
+Тело внутреннего цикла:
+\begin{equation}
+	f_{inner} = 2 + 1 + 2 + 2 + 2 = 9
+\end{equation}
+
+Внутренний цикл по $k \in [0, K]$:
+\begin{equation}
+	f_k = 1 + 1 + K \cdot (f_{inner} + 1 + 1) = 2 + 11K
+\end{equation}
+
+Средний цикл по $j \in [0, N]$:
+\begin{equation}
+	f_j = 1 + 1 + N \cdot (f_K + 1 + 1) = 2 + N \cdot (4 + 11K)
+\end{equation}
+
+Внешний цикл по $i \in [0, M]$:
+\begin{equation} \label{out_for}
+	f_i = 1 + 1 + M \cdot (f_N + 1 + 1) = 2 + M \cdot (4 + N \cdot (4 + 11K))
+\end{equation}
+
+Трудоемкость стандартного алгоритма умножения матриц определяется по трудоемкости внешнего цикла \eqref{out_for}:
+\begin{equation}
+	f = 2 + 4M + 4MN + 11MNK \approx 11MNK
+\end{equation}
+
+\section{Трудоемкость алгоритма Винограда}
+
+Алгоритм Винограда состоит из четырех частей:
+\begin{enumerate}
+	\item \textbf{предварительный просчет MulH:}
+	
+	Инициализация массива MulH длиной M:
+	\begin{equation}
+		f_{initH} = M
+		\label{wino:inith}
+	\end{equation}
+	
+	Тело внутреннего цикла:
+	\begin{equation}
+		f_{inner} =  1 + 1 + (2 + 1 + 1) + 2 + (3 + 1 + 1) = 13
+	\end{equation}
+	
+	Внутренний цикл по $j \in [0, \frac{N}{2}]$:
+	\begin{equation}
+		f_{j} = 1 + 3 + \frac{N}{2} \cdot (f_{inner} + 1 + 3) = 4 + \frac{17}{2}N 
+	\end{equation}
+	
+	Внешний цикл по $i \in [0, M]$:
+	\begin{equation}
+		f_{i} = 1 + 3 + M \cdot (f_{j} + 1 + 3) = 4 + M \cdot (8 + \frac{17}{2}N)
+		\label{wino:forh}
+	\end{equation}
+	
+	Итоговая трудоемкость складывается из инициализации массива \eqref{wino:inith} и внешнего цикла \eqref{wino:forh}: 
+	\begin{equation}
+		f = f_{z} + f_{i} = 4 + (M + 1) \cdot (8 + \frac{17}{2} N)
+	\end{equation}
+	
+	\item \textbf{предварительный просчет MulV:}
+	
+	MulV считается аналогично MulH:
+	\begin{equation}
+		f = f_{z} + f_{i} = 2 + (K + 1) \cdot (4 + \frac{17}{2}N)
+		\label{wino:mulv}
+	\end{equation}
+	
+	\item \textbf{основной цикл умножения матриц:}
+	
+	Тело внутреннего цикла:
+	\begin{equation}
+		f_{inner} = 20
+	\end{equation}
+	
+	Цикл по $k \in [0, \frac{N}{2}]$:
+	\begin{equation}
+		f_k = 1 + 3 + \frac{N}{2} \cdot (f_{inner} + 1 + 3) = 4 + 12N
+	\end{equation}
+	
+	Цикл по $j \in [0, K]$:
+	\begin{equation}
+		f_j = 1 + 1 + K \cdot ((f_k + 7) + 1 + 1) = 2 + K \cdot (13 + 12 \cdot N) = 2 + 13K + 12NK
+	\end{equation}
+	
+	Цикл по $i \in [0, M]$:
+	\begin{equation}
+		f_j = 1 + 1 + M \cdot ((f_j + 1 + 1) = 2 + M \cdot (4 + 13K + 12NK) = 2 + 4M + 13MK + 12MNK
+	\end{equation}
+	
+	\item \textbf{добавление произведения крайней строки и столбца в случае нечетного размера:}
+	
+	Проверка нечетного размера:
+	\begin{equation}
+		f_{cond} = 3
+	\end{equation}
+	
+	Тело внутреннего цикла:
+	\begin{equation}
+		f_{inner} = 11
+	\end{equation}
+	
+	Цикл по $j \in [0, K]$:
+	\begin{equation}
+		f_k = 1 + 1 + K \cdot (f_{inner} + 1 + 1) = 2 + 13K
+	\end{equation}
+	
+	Цикл по $i \in [0, M]$:
+	\begin{equation}
+		f_j = 1 + 1 + M \cdot (f_k + 1 + 1) = 2 + M \cdot (2 + 13K) = 2 + 2M + 13MK
+	\end{equation}
+	
+	Итог:
+	\begin{equation}
+		f_{out} = \begin{cases}
+			f_{cond} = 3 & \text{в лучшем случае},\\
+			f_j = 2 + 2M + 13MK & \text{в худшем случае}
+		\end{cases}
+	\end{equation}
+\end{enumerate}
+
+Лучший и худший случаи трудоемкости алгоритма Винограда представлены в уравнениях \eqref{wino:best} и \eqref{wino:worst} соответственно:
+
+\begin{equation}
+	f_{best} = 23 + 12M + 17N + 4K + 13MK + \frac{17}{2}MN + \frac{17}{2}NK + 12MNK \approx 12MNK
+	\label{wino:best}
+\end{equation}
+\begin{equation}
+	f_{worst} = 22 + 14M + 17N + 4K + 26MK + \frac{17}{2}MN + \frac{17}{2}NK + 12MNK \approx 12MNK
+	\label{wino:worst}
+\end{equation}
+
+\section{Трудоемкость оптимизированного алгоритма Винограда}
+
+Оптимизированный алгоритм Винограда состоит из трех частей:
+\begin{enumerate}
+	\item \textbf{предварительный просчет d = N / 2:}
+	$$f_d = 3$$
+	
+	\item \textbf{предварительный просчет MulV:}
+	\begin{equation}
+		f_{inner} = 9 + 2 = 11
+	\end{equation}
+	
+	Цикл по $j \in [0, d]$:
+	\begin{equation}
+		f_j = 1 + 1 + d \cdot (f_{inner} + 1 + 1) = 2 + 13d = 2 + \frac{13}{2}N
+	\end{equation}
+	
+	Цикл по $i \in [0, K]$:
+	\begin{equation}
+		f_j = 1 + 1 + K \cdot (f_j + 1 + 1) = 2 + K \cdot (4 + \frac{13}{2}N) = 2 + 4K + \frac{13}{2}NK
+	\end{equation}
+	
+	\item \textbf{основной цикл умножения матриц:}
+	
+	Тело внутреннего цикла:
+	\begin{equation}
+		f_{inner} = 18 + 2 = 20
+	\end{equation}
+	
+	Внутренний цикл по $k \in [0, d]$:
+	\begin{equation}
+		f_k = 1 + 1 + d \cdot (f_{inner} + 1 + 1) = 2 + 22d = 2 + 11N
+	\end{equation}
+	
+	Средний цикл по $j \in [0, K]$:
+	\begin{equation}
+		f_j = 1 + 1 + K \cdot ((f_k + 6) + 1 + 1) = 2 + K \cdot (10 + 11N) = 2 + 10K + 11NK
+	\end{equation}
+	
+	Цикл для подсчета текущего MulH по $j \in [0, d]$:
+	\begin{equation}
+		f_{MulH} = 1 + 1 + d \cdot ((2 + 8) + 1 + 1) = 2 + 6N
+	\end{equation}
+	
+	Внешний цикл по $i \in [0, M]$:
+	\begin{equation}
+		\begin{split}
+		f_i = 1 + 1 + M \cdot ((f_{MulH} + f_j) + 1 + 1)= 2 + M \cdot (6 + 6N + 10K + 11NK) =\\
+		= 2 + 6M + 6MN + 10MK + 11MNK
+		\end{split}
+	\end{equation}
+	
+	\item \textbf{добавление произведения крайней строки и столбца в случае нечетного размера:}
+	
+	Проверка нечетного размера:
+	\begin{equation}
+		f_{cond} = 3
+	\end{equation}
+	
+	Тело внутреннего цикла:
+	\begin{equation}
+		f_{inner} = 2 + 9 = 11
+	\end{equation}
+	
+	Цикл по $j \in [0, K]$:
+	\begin{equation}
+		f_k = 1 + 1 + K \cdot (f_{inner} + 1 + 1) = 2 + 13K
+	\end{equation}
+	
+	Цикл по $i \in [0, M]$:
+	\begin{equation}
+		f_j = 1 + 1 + M \cdot (f_k + 1 + 1) = 2 + M \cdot (2 + 13K) = 2 + 2M + 13MK
+	\end{equation}
+	
+	Итог:
+	\begin{equation}
+		f_{out} = \begin{cases}
+			f_{cond} = 3 & \text{в лучшем случае},\\
+			f_j = 2 + 2M + 13MK & \text{в худшем случае}
+		\end{cases}
+	\end{equation}
+\end{enumerate}
+
+Лучший и худший случаи трудоемкости оптимизированного алгоритма Винограда представлены в уравнениях \eqref{wino_opt:best} и \eqref{wino_opt:worst} соответственно:
+
+\begin{equation}
+	f_{best} = 10 + 6M + 4K + 10MK + 6MN + \frac{13}{2}NK + 11MNK \approx 11MNK
+	\label{wino_opt:best}
+\end{equation}
+\begin{equation}
+	f_{worst} = 9 + 8M + 4K + 23MK + 6MN + \frac{13}{2}NK + 11MNK \approx 11MNK
+	\label{wino_opt:worst}
+\end{equation}
+
+\section{Замеры времени работы алгоритмов}
+
+В таблице~\ref{table:even} и на рисунке~\ref{plot:even} представлены результаты замеров времени работы алгоритмов для матриц с четными размерами.
+
+\begin{table}[htbp]
+	\caption{Зависимость времени работы алгоритмов от размеров матриц (в мс)}
+	\centering
+	\begin{tabular}{|c|c|c|c|}
+		\hline
+		\textbf{Размер матрицы} & \textbf{Стандартный} & \textbf{Виноград} & \textbf{Оптимизированный Виноград} \\
+		\hline
+		100 & 7.26 & 1.72 & 1.71 \\
+		\hline
+		200 & 49.65 & 13.87 & 13.84 \\
+		\hline
+		300 & 168.98 & 46.49 & 46.36 \\
+		\hline
+		400 & 402.13 & 109.86 & 109.65 \\
+		\hline
+		500 & 787.59 & 214.45 & 214.14 \\
+		\hline
+	\end{tabular}
+	\label{table:even}
+\end{table}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=\textwidth]{plot_even}
+	\caption{Зависимость времени работы алгоритмов от четных размеров матриц}
+	\label{plot:even}
+\end{figure}
+
+В таблице~\ref{table:odd} и на рисунке~\ref{plot:odd} представлены результаты замеров времени работы алгоритмов для матриц с нечетными размерами.
+
+\begin{table}[htbp]
+	\caption{Зависимость времени работы алгоритмов от размеров матриц (в мс)}
+	\centering
+	\begin{tabular}{|c|c|c|c|}
+		\hline
+		\textbf{Размер матрицы} & \textbf{Стандартный} & \textbf{Виноград} & \textbf{Оптимизированный Виноград} \\
+		\hline
+		101 & 6.29 & 1.78 & 1.80 \\
+		\hline
+		201 & 50.47 & 14.13 & 14.11 \\
+		\hline
+		301 & 170.56 & 46.97 & 47.07 \\
+		\hline
+		401 & 405.14 & 110.84 & 110.84 \\
+		\hline
+		501 & 792.74 & 215.79 & 215.77 \\
+		\hline
+	\end{tabular}
+	\label{table:odd}
+\end{table}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=\textwidth]{plot_odd}
+	\caption{Зависимость времени работы алгоритмов от нечетных размеров матриц}
+	\label{plot:odd}
+\end{figure}
+
+\section*{Вывод}
+
+Практические и теоретические данные не совпали, поскольку выбранная модель трудоемкости не учитывает все особенности устройства, на котором проводились замеры.
+
+\clearpage

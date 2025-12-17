@@ -1,0 +1,66 @@
+\appx{Приложение А}
+
+\lstinputlisting[caption={Заголовок реализации метода полного перебора},label={app:tsph}]{code/tsp.hpp}
+
+\lstinputlisting[caption={Реализации метода полного перебора},label={app:tspc}]{code/tsp.cxx}
+
+\lstinputlisting[caption={Заголовок реализации муравьиного алгоритма},label={app:acoh}]{code/aco.hpp}
+
+\lstinputlisting[caption={Реализация муравьиного алгоритма},label={app:acoc}]{code/aco.cxx}
+
+\lstinputlisting[caption={Реализации параметризации муравьиного алгоритма},label={app:paramc}]{code/params.cxx}
+
+\appx{Приложение Б}
+ 
+ \csvreader[
+ longtable=|
+ p{0.04\textwidth}|
+ p{0.04\textwidth}|
+ p{0.04\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|
+ p{0.06\textwidth}|,
+ table head=
+ \caption{Параметризация муравьиного алгоритма}\label{app:param}\\
+ \hline
+ \multirow{2}{*}{\(\alpha\)} &
+ \multirow{2}{*}{\(\rho\)} &
+ \multirow{2}{*}{\(t\)} &
+ \multicolumn{3}{c|}{Граф 1} &
+ \multicolumn{3}{c|}{Граф 2} &
+ \multicolumn{3}{c|}{Граф 3} \\
+ \cline{4-12}
+ & & &
+ mean & median & max &
+ mean & median & max &
+ mean & median & max \\
+ \hline
+ \endfirsthead
+ \caption*{Продолжение таблицы~\ref{app:param}}\\
+ \hline
+ \multirow{2}{*}{\(\alpha\)} &
+ \multirow{2}{*}{\(\rho\)} &
+ \multirow{2}{*}{\(t\)} &
+ \multicolumn{3}{c|}{граф 1} &
+ \multicolumn{3}{c|}{граф 2} &
+ \multicolumn{3}{c|}{граф 3} \\
+ \cline{4-12}
+ & & &
+ mean & median & max &
+ mean & median & max &
+ mean & median & max \\
+ \hline
+ \endhead,
+ late after line=\\\hline
+ ]{tables/results.csv}{}{%
+ 	\csvcoli  & \csvcoliii & \csvcoliv &
+ 	\csvcolv  & \csvcolvi  & \csvcolvii&
+ 	\csvcolviii& \csvcolix & \csvcolx  &
+ 	\csvcolxi & \csvcolxii & \csvcolxiii
+ }\clearpage

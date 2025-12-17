@@ -1,0 +1,254 @@
+\chapter{Технологическая часть}
+
+\section{Средства реализации}
+Для реализации алгоритмов был выбран язык C++20, поскольку он удовлетворяет требованию статической типизации.
+
+Для реализации параллельного алгоритма были использованы следующие библиотеки:
+\begin{itemize}
+	\item thread\cite{parallel} --- для работы с потоками;
+	\item mutex\cite{parallel} --- для монопольного доступа к разделяемым ресурсам;
+	\item atomic\cite{parallel} --- для синхронизированного между потоками счётчика рабочих потоков;
+	\item conditional\_variable\cite{parallel} --- для возможности использования условной переменной.
+\end{itemize}
+
+Для измерения времени выполнения использовалась функция clock из библиотеки chrono~\cite{parallel}.
+
+\section{Реализация алгоритмов}
+
+В листинге~\ref{lst:rec} представлен последовательный алгоритм.
+
+\begin{lstlisting}[label=lst:rec, caption=Последовательный алгоритм]
+	std::vector<std::list<size_t>> findAllPaths(Graph &graph, size_t start,
+	size_t end, size_t maxSteps) {
+		std::vector<std::list<size_t>> allPaths;
+		
+		std::stack<std::pair<size_t, std::list<size_t>>> stack;
+		stack.push({start, {start}});
+		
+		while (!stack.empty()) {
+			auto [current_node, path] = stack.top();
+			stack.pop();
+			
+			if (current_node == end) {
+				allPaths.push_back(path);
+				continue;
+			}
+			
+			if (path.size() >= maxSteps) {
+				continue;
+			}
+			
+			for (size_t next : graph.getMoves(current_node)) {
+				if (next == current_node) {
+					continue;
+				}
+				
+				if (std::find(path.begin(), path.end(), next) != path.end()) {
+					continue;
+				}
+				
+				std::list<size_t> new_path = path;
+				new_path.push_back(next);
+				stack.push({next, new_path});
+			}
+		}
+		
+		return allPaths;
+	}
+\end{lstlisting}
+
+В листингах~\ref{lst:dispatch} и~\ref{lst:worker} представлены реализации потока-диспетчера и рабочего потока для модифицированного алгоритма соответственно.
+
+\begin{lstlisting}[label=lst:dispatch, caption=Алгоритм потока-диспетчера]
+	std::vector<std::vector<size_t>> dispatchFindPaths(Graph &graph, size_t start,
+	size_t end, size_t maxSteps,
+	size_t threadCount) {
+		
+		std::deque<Task> tasks;
+		std::vector<std::vector<size_t>> results;
+		std::mutex taskMutex, resultMutex;
+		std::condition_variable workerTaskCV;
+		std::atomic_size_t activeThreads = 0;
+		
+		tasks.emplace_back(Task{start, {}});
+		
+		std::vector<std::thread> workers;
+		
+		for (size_t i = 0; i < threadCount; ++i) {
+			workers.emplace_back(workerThread, std::ref(graph), end, std::ref(tasks),
+			std::ref(results), std::ref(taskMutex),
+			std::ref(resultMutex), std::ref(workerTaskCV),
+			std::ref(activeThreads), maxSteps);
+		}
+		
+		for (auto &worker : workers) {
+			worker.join();
+		}
+		
+		return results;
+	}
+\end{lstlisting}
+
+\begin{lstlisting}[label=lst:worker, caption=Алгоритм рабочего потока]
+	void workerThread(Graph &graph, size_t end, std::deque<Task> &tasks,
+	std::vector<std::vector<size_t>> &results,
+	std::mutex &taskMutex, std::mutex &resultMutex,
+	std::condition_variable &taskCV,
+	std::atomic_size_t &activeThreads, size_t maxSteps) {
+		activeThreads++;
+		
+		while (true) {
+			Task task;
+			{
+				std::unique_lock<std::mutex> lock(taskMutex);
+				
+				if (tasks.empty()) {
+					activeThreads--;
+					if (activeThreads == 0) {
+						taskCV.notify_all();
+						return;
+					} else {
+						taskCV.wait(lock,
+						[&]() { return !tasks.empty() || activeThreads == 0; });
+						
+						if (tasks.empty() && activeThreads == 0) {
+							return;
+						}
+						
+						activeThreads++;
+						
+						if (!tasks.empty()) {
+							task = std::move(tasks.front());
+							tasks.pop_front();
+						} else {
+							continue;
+						}
+					}
+				}
+			}
+			
+			std::vector<size_t> currentPath = task.path;
+			size_t currentNode = task.start;
+			
+			currentPath.push_back(currentNode);
+			
+			if (currentNode == end) {
+				std::lock_guard<std::mutex> lock(resultMutex);
+				results.push_back(std::move(currentPath));
+				continue;
+			}
+			
+			if (currentPath.size() >= maxSteps) {
+				continue;
+			}
+			
+			auto neighbours = graph.getMoves(currentNode);
+			if (neighbours.empty()) {
+				continue;
+			}
+			
+			std::vector<Task> newTasks;
+			for (size_t node : neighbours) {
+				if (std::find(currentPath.begin(), currentPath.end(), node) !=
+				currentPath.end())
+				continue;
+				
+				newTasks.push_back(Task{node, currentPath});
+			}
+			
+			if (!newTasks.empty()) {
+				std::lock_guard<std::mutex> lock(taskMutex);
+				tasks.append_range(newTasks);
+				taskCV.notify_all();
+			}
+		}
+	}
+\end{lstlisting}
+
+\section{Функциональное тестирование}
+
+Тестирование приведено в таблице~\ref{table:func_tests}:
+
+\begin{table}[h!]
+	\centering
+	\caption{Функциональные тесты для алгоритма поиска всех путей в графе}
+	\label{table:func_tests}
+	\begin{tabular}{|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{3.5cm}|}
+		\hline
+		\textbf{№ теста} & \textbf{Ввод} & \textbf{Вывод} & \textbf{Ожидаемый вывод} \\
+		\hline
+		1 & 
+		Матрица: 
+		$\begin{bmatrix}
+			0 & 1 & 1 \\
+			1 & 0 & 1 \\
+			1 & 1 & 0
+		\end{bmatrix}$
+		
+		Пути из 0 в 2 &
+		$\begin{aligned}
+			&0 \to 2 \\
+			&0 \to 1 \to 2
+		\end{aligned}$&
+		$
+		\begin{aligned}
+			&0 \to 2 \\
+			&0 \to 1 \to 2
+		\end{aligned}
+		$ \\
+		\hline
+		2 & 
+		Матрица: 
+		$\begin{bmatrix}
+			0 & 1 & 0 & 0 \\
+			0 & 0 & 1 & 0 \\
+			0 & 0 & 0 & 1 \\
+			1 & 0 & 0 & 0
+		\end{bmatrix}$,
+		
+		Пути из 0 в 3 &
+		$
+		\begin{aligned}
+			&0 \to 1 \to 2 \to 3
+		\end{aligned}
+		$  &
+		$
+		\begin{aligned}
+			&0 \to 1 \to 2 \to 3
+		\end{aligned}
+		$ \\
+		\hline
+		3 & 
+		Матрица: 
+		$\begin{bmatrix}
+			0 & 1 & 1 & 0 \\
+			0 & 0 & 0 & 1 \\
+			0 & 0 & 0 & 1 \\
+			0 & 0 & 0 & 0
+		\end{bmatrix}$
+		
+		Пути из 0 в 3 &
+		$
+		\begin{aligned}
+			&0 \to 1 \to 3 \\
+			&0 \to 2 \to 3
+		\end{aligned}
+		$&
+		$
+		\begin{aligned}
+			&0 \to 1 \to 3 \\
+			&0 \to 2 \to 3
+		\end{aligned}
+		$ \\
+		\hline
+	\end{tabular}
+\end{table}
+
+
+Все тесты пройдены успешно.
+
+\section*{Вывод}
+
+В данном разделе были реализованы алгоритмы поиска всех путей в графе между двумя вершинами на языке C++. Проведено функциональное тестирование алгоритмов.
+
+\clearpage

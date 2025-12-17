@@ -1,0 +1,67 @@
+\chapter{Конструкторская часть}
+
+\section{Требования к программе}
+К программе были предъявлены требования наличия двух режимов работы:
+\begin{itemize}
+	\item массовый замер времени работы алгоритмов;
+	\item одиночное умножение матриц, введенных пользователем.
+\end{itemize}
+
+\section{Схема стандартного алгоритма умножения}
+
+На рисунке~\ref{StandardAlgo} представлена схема стандартного алгоритма умножения матриц.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=2.6]{classic}
+	\caption{Схема стандартного алгоритма умножения матриц}
+	\label{StandardAlgo}
+\end{figure}\clearpage
+
+\section{Схема алгоритма Винограда}
+
+На рисунках~\ref{WinogradAlgo1} и~\ref{WinogradAlgo2} представлена схема алгоритма Винограда.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=1]{winograd1}
+	\caption{Схема алгоритма Винограда (часть 1)}
+	\label{WinogradAlgo1}
+\end{figure}\clearpage
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.9]{winograd2}
+	\caption{Схема алгоритма Винограда (часть 2)}
+	\label{WinogradAlgo2}
+\end{figure}\clearpage
+
+\section{Схема оптимизированного алгоритма Винограда}
+
+При оптимизации алгоритма Винограда были применены следующие изменения:
+\begin{itemize}
+	\item избавление от массива MulH с вычислением значения для текущей строки;
+	\item предварительное вычисление значений.
+\end{itemize}
+
+На рисунках~\ref{WinogradAlgoOpt1} и~\ref{WinogradAlgoOpt2} представлена схема оптимизированного алгоритма Винограда.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.9]{wino_opt1}
+	\caption{Схема оптимизированного алгоритма Винограда (часть 1)}
+	\label{WinogradAlgoOpt1}
+\end{figure}\clearpage
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=1]{wino_opt2}
+	\caption{Схема оптимизированного алгоритма Винограда (часть 2)}
+	\label{WinogradAlgoOpt2}
+\end{figure}\clearpage
+
+\section*{Вывод}
+
+В данном разделе были сформулированы требования к программе и построены схемы алгоритмов умножения матриц: стандартного, алгоритма Винограда и его оптимизированной версии.
+
+\clearpage

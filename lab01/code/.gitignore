@@ -1,0 +1,24 @@
+# Misc
+.DS_Store
+
+# Tex
+*.aux
+*.toc
+*.out
+*.log
+*.gz
+*.zip
+
+# Build
+out/
+*.o
+*.exe
+
+# Utils misc
+*.json
+.cache/
+
+# Coverage
+*.gcov
+*.gcno
+*.gcda

@@ -1,0 +1,167 @@
+\chapter{Технологическая часть}
+
+Реализация выполняется на языке C++20 с использованием стандартной библиотеки: iostream, vector, string, algorithm, iomanip~\cite{cpp}. Для компиляции используется компилятор g++ с поддержкой стандарта C++20.
+
+\section{Реализованные структуры и алгоритмы}
+
+На листинге~\ref{lst:stdreq} представлена структура \texttt{StudentRequest}, которая хранит информацию о слоте и типе распределения.
+
+\begin{lstlisting}[label=lst:stdreq, caption={Структура запроса студента}]
+struct StudentRequest {
+	std::string id;
+	std::string group;
+	double rating;
+	Date preferredDate;
+	int preferredTime;
+	
+	StudentRequest(std::string id, std::string group, double rating,
+	Date prefDate = {0, 0, 0}, int prefTime = -1)
+	: id(id), group(group), rating(rating),
+	preferredDate(prefDate), preferredTime(prefTime) {}
+};
+
+\end{lstlisting}
+
+На листинге~\ref{lst:consch} представлена структура \texttt{ConsultationSchedulte}, которая хранит информацию о назначенной консультации, включая применённый штраф.
+
+\begin{lstlisting}[label=lst:consch, caption={Структура расписания консультаций}]
+struct ConsultationSchedule {
+	std::string studentId;
+	std::string group;
+	Date date;
+	int startTime;
+	double rating;
+	bool isPreferred;
+	double penaltyApplied;
+};
+\end{lstlisting}
+
+\clearpage
+
+В программе определены константы, регулирующие величину штрафов и бонусов (листинг~\ref{lst:const}).
+
+\begin{lstlisting}[label=lst:const, caption={Константы штрафов}]
+	const double PENALTY_PREFERRED_SLOT = 3.0; // Сильный штраф
+	const double PENALTY_OTHER_SLOT = 1.5;     // Слабый штраф
+	const double BONUS_REJECTED = 2.0;         // Бонус за ожидание
+\end{lstlisting}
+
+На листинге~\ref{lst:perm} представлнеа основная логика обработки заявок студентов, которая выполняет три прохода по списку заявок.
+
+\begin{lstlisting}[label=lst:perm, caption={Функция обработки заявок}]
+	std::vector<ConsultationSchedule>
+	assignConsultations(std::vector<StudentRequest> &requests,
+	std::vector<TimeSlot> &slots) {
+		std::vector<ConsultationSchedule> result;
+		
+		sortRequestsByRating(requests);
+		
+		for (auto it = requests.begin(); it != requests.end(); ) {
+			if (it->preferredTime != -1) {
+				bool found = false;
+				for (auto &slot : slots) {
+					if (slot.assignedStudentId.empty() && 
+					slot.date == it->preferredDate &&
+					slot.startTime == it->preferredTime) {
+						slot.assignedStudentId = it->id;
+						result.push_back({it->id, it->group, slot.date, slot.startTime,
+							it->rating, true, PENALTY_PREFERRED_SLOT});
+						it = requests.erase(it);
+						found = true;
+						break;
+					}
+				}
+				if (!found) ++it;
+			} else {
+				++it;
+			}
+		}
+		
+		for (auto it = requests.begin(); it != requests.end(); ) {
+			bool found = false;
+			for (auto &slot : slots) {
+				if (slot.assignedStudentId.empty()) {
+					slot.assignedStudentId = it->id;
+					result.push_back({it->id, it->group, slot.date, slot.startTime,
+						it->rating, false, PENALTY_OTHER_SLOT});
+					it = requests.erase(it);
+					found = true;
+					break;
+				}
+			}
+			if (!found) ++it;
+		}
+		
+		for (auto &req : requests) {
+			req.rating += BONUS_REJECTED;
+		}
+		
+		return result;
+	}
+\end{lstlisting}
+
+\section{Тестирование программы}
+
+Проведено тестирование алгоритма на сценарии с конкуренцией за слоты и наличием различных предпочтений.
+
+\subsection{Тестовые данные}
+
+В таблице~\ref{tab:input_data} представлены исходные заявки студентов.
+
+\begin{table}[H]
+	\centering
+	\caption{Входные данные (заявки студентов)}
+	\begin{tabular}{|c|c|c|c|l|}
+		\hline
+		ID & Группа & Рейтинг & Предпочтение \\
+		\hline
+		S001 & 101 & 9.2 & 16.12 10:00 \\
+		\hline
+		S002 & 102 & 8.9 & 16.12 10:05 \\
+		\hline
+		S003 & 103 & 9.1 & 17.12 10:00 \\
+		\hline
+		S007 & 103 & 7.5 & Нет \\
+		\hline
+		S010 & 102 & 9.3 & 16.12 10:15 \\
+		\hline
+	\end{tabular}
+	\label{tab:input_data}
+\end{table}
+
+\clearpage
+
+В таблице~\ref{tab:results} показаны результаты работы алгоритма.
+
+\begin{table}[H]
+	\centering
+	\caption{Результаты распределения со штрафами}
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		ID & Дата & Время & Тип & Штраф & Новый рейтинг \\
+		\hline
+		S010 & 16.12 & 10:15 & Предпоч. & -3.0 & 6.3 \\
+		\hline
+		S003 & 17.12 & 10:00 & Предпоч. & -3.0 & 6.1 \\
+		\hline
+		S001 & 17.12 & 10:05 & Другой & -1.5 & 7.7 \\
+		\hline
+		S002 & 16.12 & 10:05 & Другой & -1.5 & 7.4 \\
+		\hline
+		S007 & - & - & Ожидание & +2.0 & 9.5 \\
+		\hline
+	\end{tabular}
+	\label{tab:results}
+\end{table}
+
+\subsection{Анализ результатов}
+
+\begin{itemize}
+	\item студенты S010 и S003 получили консультации в свои предпочитаемые слоты и получили максимальный штраф (-3.0). Их рейтинги значительно снизились, что даст преимущество другим в следующем раунде;
+	
+	\item студент S001 хотел 16.12 в 10:00, но этот слот был занят (или недоступен), поэтому он получил слот 17.12 в 10:05. За это он получил меньший штраф (-1.5), сохранив более высокий рейтинг (7.7), чем S010 и S003;
+	
+	\item студент S007 не попал в расписание и получил бонус +2.0, став самым приоритетным кандидатом на следующий раунд (рейтинг 9.5).
+\end{itemize}
+
+Таким образом, система успешно реализует принцип справедливости: те, кто пошёл на компромисс, наказываются меньше, а те, кто не получил ресурс, получают приоритет.

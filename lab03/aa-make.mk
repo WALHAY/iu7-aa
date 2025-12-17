@@ -1,0 +1,34 @@
+READY = ready
+
+$(READY)/report.pdf :
+	@mkdir -p $(READY)
+	@cd report && \
+		pdflatex report.tex &&\
+		pdflatex report.tex
+	@gs -sDEVICE=pdfwrite \
+        -dCompatibilityLevel=1.4 \
+        -dNOPAUSE \
+        -dOptimize=true \
+        -dQUIET \
+        -dBATCH \
+        -dRemoveUnusedFonts=true \
+        -dRemoveUnusedImages=true \
+        -dOptimizeResources=true \
+        -dDetectDuplicateImages \
+        -dCompressFonts=true \
+        -dEmbedAllFonts=true \
+        -dSubsetFonts=true \
+        -dPreserveAnnots=true \
+        -dPreserveMarkedContent=true \
+        -dPreserveOverprintSettings=true \
+        -dPreserveHalftoneInfo=true \
+        -dPreserveOPIComments=true \
+        -dPreserveDeviceN=true \
+        -dMaxInlineImageSize=0 \
+        -sOutputFile="$@" \
+        "report/report.pdf"
+
+.PHONY: clean
+
+clean:
+	rm -r $(READY)

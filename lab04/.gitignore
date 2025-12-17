@@ -1,0 +1,37 @@
+# Misc
+.DS_Store
+*.txt
+misc/
+
+# Tex
+*.aux
+*.toc
+*.out
+*.log
+*.gz
+*.zip
+
+# PDFs
+*.backup
+*.bbl
+*.blg
+
+# Build
+build/
+out/
+*.o
+*.exe
+app
+!CMakeLists.txt
+
+# Utils misc
+*.json
+.cache/
+
+# Coverage
+*.gcov
+*.gcno
+*.gcda
+
+# Pipeline
+ready/

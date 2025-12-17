@@ -1,0 +1,104 @@
+\chapter{Исследовательская часть}
+
+Целью исследования является построение графовых моделей алгоритмов, а так же определение участков программы, которые могут быть выполнены параллельно на основе построенных алгоритмов.
+
+\section{Графовые модели}
+В данном разделе были построены графовые модели для рекурсивного и нерекурсивного алгоритмов.
+
+\subsection{Рекурсивный алгоритм}
+Рекурсивный алгоритм был разбит на операционные блоки (листинг~\ref{lst:op_rec}).
+
+\begin{lstlisting}[label=lst:op_rec, caption=Разбиение рекурсивного алгоритма на операционные блоки]
+	bool is2pow_rec(unsigned long long value) { (0)
+		if (value == 0)					(1)
+			return false;			    (2)
+		if (value % 2 != 0)			(3)
+			return value == 1;		(4)
+			
+		value = value / 2;			(5)
+		
+		return is2pow_rec(value);	(6)
+	}
+\end{lstlisting}
+Получены граф управления, информационный граф, операционная и информационная история для рекурсивного алгоритма (рисунки~\ref{graph:control_rec}--~\ref{graph:info_hist_rec}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=0.8]{control_rec}
+	\caption{Граф управления рекурсивного алгоритма}
+	\label{graph:control_rec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=0.8]{info_rec}
+	\caption{Информационный граф рекурсивного алгоритма}
+	\label{graph:info_rec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=0.7]{control_hist_rec}
+	\caption{Операционная история рекурсивного алгоритма}
+	\label{graph:control_hist_rec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=0.65]{info_hist_rec}
+	\caption{Информационная история рекурсивного алгоритма}
+	\label{graph:info_hist_rec}
+\end{figure}
+
+\clearpage
+
+\subsection{Нерекурсивный алгоритм}
+Нерекурсивный алгоритм был разбит на операционные блоки (листинг~\ref{lst:op_nrec}).
+\begin{lstlisting}[label=lst:op_nrec, caption=Разбиение нерекурсивного алгоритма на операционные блоки]
+	bool is2pow(unsigned long long value) { (0)
+		if (value == 0)		(1)
+			return false;		(2)
+			
+		int x = value - 1;	(3)
+			
+		return (value & x) == 0; (4)
+	}
+\end{lstlisting}
+
+Получены граф управления, информационный граф, операционная и информационная история для нерекурсивного алгоритма (рисунки~\ref{graph:control_nrec}--~\ref{graph:info_hist_nrec}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=1]{control_nrec}
+	\caption{Граф управления нерекурсивного алгоритма}
+	\label{graph:control_nrec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=1]{info_nrec}
+	\caption{Информационный граф нерекурсивного алгоритма}
+	\label{graph:info_nrec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=1]{control_hist_nrec}
+	\caption{Операционная история нерекурсивного алгоритма}
+	\label{graph:control_hist_nrec}
+\end{figure}\clearpage
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[scale=1]{info_hist_nrec}
+	\caption{Информационная история нерекурсивного алгоритма}
+	\label{graph:info_hist_nrec}
+\end{figure}
+
+\clearpage
+
+\section*{Вывод}
+
+Были построены графовые модели алгоритмов. На их основе сделан вывод, что оба алгоритма не могут быть распараллелены, поскольку действия и данные обоих алгоритмов идут последовательно.
+
+\clearpage

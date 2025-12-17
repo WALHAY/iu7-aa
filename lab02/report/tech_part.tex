@@ -1,0 +1,62 @@
+\chapter{Технологическая часть}
+
+\section{Средства реализации}
+Для реализации алгоритмов был выбран язык C, поскольку он удовлетворяет требованию статической типизации. Разработка велась с использованием текстового редактора Neovim.
+
+Для измерения времени выполнения использовалась функция clock\_gettime~\cite{clock} с параметром CLOCK\_PROCESS\_CPUTIME\_ID из библиотеки time.h.
+
+Для модульного тестирования была использована библиотека check.
+
+\section{Реализация алгоритмов}
+
+В листингах~\ref{lst:rec} и~\ref{lst:nonrec} представлены реализации рекурсивного и нерекурсивного варианта алгоритмов проверки числа на полную степень двойки соответственно.
+
+\begin{lstlisting}[label=lst:rec, caption=Рекурсивный алгоритм]
+bool is2pow_rec(unsigned long long value) {
+	if (value == 0)
+		return false;
+	if (value % 2 != 0)
+		return value == 1;
+	
+	return is2pow_rec(value / 2);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[label=lst:nonrec, caption=Нерекурсивный алгоритм]
+bool is2pow(unsigned long long value) {
+	if (value == 0)
+		return false;
+	return (value & (value - 1)) == 0;
+}
+\end{lstlisting}
+
+\section{Функциональное тестирование}
+
+Тестирование приведено в таблице~\ref{table:func_tests}:
+\begin{table}[H]
+	\caption{Функциональные тесты алгоритмов}
+	\label{table:func_tests}
+	\begin{tabular}{|p{0.22\textwidth}|p{0.22\textwidth}|p{0.22\textwidth}|p{0.22\textwidth}|}
+		\hline
+		\multicolumn{1}{|c|}{\multirow{2}{*}{\bfseries Ввод}} & \multicolumn{2}{c|}{\bfseries Вывод} & \multicolumn{1}{c|}{\multirow{2}{*}{\bfseries Ожидаемый вывод}} \\
+		\cline{2-3}
+		& \centering\bfseries Рекурсивный & \centering\bfseries Нерекурсивный & \\
+		\hline
+		2048 & True & True & True\\
+		\hline
+		2049 & False & False & False\\
+		\hline
+		1 & True & True & True\\
+		\hline
+		137 & False & False & False\\
+		\hline
+	\end{tabular}
+\end{table}
+
+Все тесты пройдены успешно.
+
+\section*{Вывод}
+
+В данном разделе были реализованы алгоритмы проверки числа на полную степень двойки на языке C. Проведено функциональное тестирование алгоритмов.
+
+\clearpage

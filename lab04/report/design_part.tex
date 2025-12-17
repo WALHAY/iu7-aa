@@ -1,0 +1,57 @@
+\chapter{Конструкторская часть}
+
+\section{Требования к программе}
+К программе были предъявлены требования наличия двух режимов работы:
+\begin{itemize}
+	\item утилита командной строки для замеров времени работы алгоритмов;
+	\item текстовый интерфейс пользователя для работы с алгоритмами.
+\end{itemize}
+
+\section{Схема рекурсивного алгоритма}
+
+На рисунке~\ref{schema:common} представлена схема рекурсивного алгоритма нахождения всех путей между двумя вершинами графа.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.7]{schema_common}
+	\caption{Схема рекурсивного алгоритма}
+	\label{schema:common}
+\end{figure}\clearpage
+
+\section{Схема параллельного алгоритма}
+
+На рисунках~\ref{schema:dispatch}--\ref{schema:worker3} представлена схема модифицированного алгоритма нахождения всех путей между двумя вершинами графа.
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.7]{schema_dispatch}
+	\caption{Схема диспетчера потоков}
+	\label{schema:dispatch}
+\end{figure}\clearpage
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.9]{schema_worker1}
+	\caption{Схема рабочего потока (часть 1)}
+	\label{schema:worker1}
+\end{figure}\clearpage
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.7]{schema_worker2}
+	\caption{Схема рабочего потока (часть 2)}
+	\label{schema:worker2}
+\end{figure}\clearpage
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[scale=0.7]{schema_worker3}
+	\caption{Схема рабочего потока (часть 3)}
+	\label{schema:worker3}
+\end{figure}\clearpage
+
+\section*{Вывод}
+
+В данном разделе были сформулированы требования к программе и построены схемы последовательного и модифицированного алгоритмов нахождения всех путей между двумя вершинами графа.
+
+\clearpage
